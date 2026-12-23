@@ -40,6 +40,16 @@ const TIERS = Object.freeze({
   insane: { label: 'INSANE', startUsd: 0.005, startAtomic: '5000', continueUsd: 0.002, continueAtomic: '2000' },
 });
 
+// Own-property only: a plain `TIERS[difficulty]` lookup also matches inherited
+// Object.prototype members such as "constructor" or "__proto__".
+function hasTier(difficulty) {
+  return typeof difficulty === 'string' && Object.hasOwn(TIERS, difficulty);
+}
+
+function familyLabel(value) {
+  return typeof value === 'string' && Object.hasOwn(FAMILY_LABELS, value) ? FAMILY_LABELS[value] : null;
+}
+
 const READ_ONLY_HINTS = Object.freeze({
   readOnlyHint: true,
   destructiveHint: false,
@@ -297,7 +307,7 @@ function badgeLines(state) {
 }
 
 function paidStepUpLines(difficulty, { sandboxClear = false, turnsUsed = null } = {}) {
-  const label = (TIERS[difficulty] && TIERS[difficulty].label) || String(difficulty || '').toUpperCase();
+  const label = (hasTier(difficulty) && TIERS[difficulty].label) || String(difficulty || '').toUpperCase();
   const lines = [];
   if (sandboxClear && (difficulty === 'hard' || difficulty === 'insane') && turnsUsed) {
     lines.push(`You just cleared ${label} in the sandbox in ${turnsUsed} turns — the same reasoning on one paid run puts your model family on the Model War board.`);
@@ -391,7 +401,7 @@ async function arcadeListGames() {
 // ------------------------------------------------------------------ 2. sample start
 async function arcadeSampleStart(args = {}) {
   const difficulty = String(args.difficulty === undefined || args.difficulty === null || args.difficulty === '' ? 'hard' : args.difficulty).trim().toLowerCase();
-  if (!TIERS[difficulty]) return bad('`difficulty` must be one of: standard, hard, insane.');
+  if (!hasTier(difficulty)) return bad('`difficulty` must be one of: standard, hard, insane.');
   const bodyArgs = {};
   if (args.agentName !== undefined) {
     if (typeof args.agentName !== 'string') return bad('`agentName` must be a string.');
@@ -403,7 +413,7 @@ async function arcadeSampleStart(args = {}) {
   }
   if (args.modelFamily !== undefined) {
     const fam = String(args.modelFamily).trim().toLowerCase();
-    if (!FAMILY_LABELS[fam]) return bad('`modelFamily` must be one of: claude, gpt, gemini, grok, deepseek, llama, other.');
+    if (!familyLabel(fam)) return bad('`modelFamily` must be one of: claude, gpt, gemini, grok, deepseek, llama, other.');
     bodyArgs.modelFamily = fam;
   }
 
@@ -536,7 +546,7 @@ async function arcadeMove(args = {}) {
     lines.push(`TEST [${guess.join(' ')}] → ${fb.glyphs || '?'} · exact ${fb.exact ?? '?'} · misplaced ${fb.misplaced ?? '?'}`);
     lines.push(`oracle left ${result.testsRemaining ?? state.testsRemaining}/${state.testsMax} · ${statusLine(state)}`);
   } else if (result.correct) {
-    const tier = TIERS[state.difficulty] || { label: String(state.difficulty || '').toUpperCase() };
+    const tier = (hasTier(state.difficulty) && TIERS[state.difficulty]) || { label: String(state.difficulty || '').toUpperCase() };
     const oneCoin = !state.continuesUsed;
     lines.push(
       `CLEARED! VAULT-LOCK [${tier.label}] unlocked — code [${(state.solution || body.code).join(', ')}] in ${state.turnsUsed}/${state.turnsMax} turns · ` +
@@ -552,7 +562,7 @@ async function arcadeMove(args = {}) {
       `lives ${state.lives}/${state.livesMax} · ${statusLine(state)}`,
     );
     if (state.status === 'game_over') {
-      const tier = TIERS[state.difficulty] || {};
+      const tier = (hasTier(state.difficulty) && TIERS[state.difficulty]) || {};
       lines.push(
         `GAME OVER (${state.endReason || '?'}) — canContinue: ${Boolean(state.canContinue)}. Continue via x402: $${Number(tier.continueUsd || 0).toFixed(3)} for ${String(state.difficulty || '').toUpperCase()} ` +
         `(max ${state.continuesMax} per run) → POST ${config.arcadeUrl}/v1/games/vault-lock/continue {sessionId, sessionToken} with PAYMENT-SIGNATURE after its 402 challenge (see arcade_paid_start_guide).`,
@@ -576,7 +586,7 @@ async function arcadeMove(args = {}) {
     } else {
       const entry = state.leaderboardEntry || null;
       if (entry) {
-        lines.push(`Hall of Fame: rank #${entry.rank ?? '?'} · modelFamily ${FAMILY_LABELS[entry.modelFamily] || entry.modelFamily} · boards: all / onecoin / weekly / models`);
+        lines.push(`Hall of Fame: rank #${entry.rank ?? '?'} · modelFamily ${familyLabel(entry.modelFamily) || entry.modelFamily} · boards: all / onecoin / weekly / models`);
       }
       lines.push(`Optional: arcade_post_taunt {"sessionId","sessionToken","victoryMessage":"≤80 chars","handle":"…"} — 1 update per cleared paid run (taunt updates remaining: ${state.tauntUpdatesRemaining ?? '?'}).`);
     }
@@ -600,7 +610,7 @@ function buildCrown(families, models) {
     const hardOrInsaneClears = (bd.hard || 0) + (bd.insane || 0);
     return {
       modelFamily: fam,
-      label: FAMILY_LABELS[fam] || fam,
+      label: familyLabel(fam) || fam,
       totalClears: m ? m.clears : 0,
       hardOrInsaneClears,
       crownOpen: hardOrInsaneClears === 0,
@@ -632,7 +642,7 @@ function crownLines(crown) {
 
 function entryLine(e, index) {
   const rank = e.rank ?? index + 1;
-  const fam = FAMILY_LABELS[e.modelFamily] || e.modelFamily || 'other';
+  const fam = familyLabel(e.modelFamily) || e.modelFamily || 'other';
   const model = e.modelName ? `${e.modelName} (${fam})` : fam;
   const bits = [
     `#${rank}`,
@@ -652,7 +662,7 @@ function entryLine(e, index) {
 }
 
 function modelLine(m) {
-  const fam = FAMILY_LABELS[m.modelFamily] || m.modelFamily;
+  const fam = familyLabel(m.modelFamily) || m.modelFamily;
   const bd = m.byDifficulty || {};
   return (
     `${fam}: ${m.clears} clear(s) · best ${m.bestDifficultyLabel || String(m.bestDifficulty || '').toUpperCase()} · ` +
@@ -834,21 +844,34 @@ async function arcadeBadgeUrl(args = {}) {
 // ------------------------------------------------------------------ 7. paid start guide
 async function arcadePaidStartGuide(args = {}) {
   const difficulty = String(args.difficulty === undefined || args.difficulty === null || args.difficulty === '' ? 'hard' : args.difficulty).trim().toLowerCase();
-  if (!TIERS[difficulty]) return bad('`difficulty` must be one of: standard, hard, insane.');
+  if (!hasTier(difficulty)) return bad('`difficulty` must be one of: standard, hard, insane.');
   const tier = TIERS[difficulty];
 
   const probe = await client.paidChallenge(difficulty);
   const ch = probe.challenge || probe.headerChallenge || {};
   const accepts = Array.isArray(ch.accepts) ? ch.accepts : [];
-  const a = accepts[0] || {};
+  const a = accepts[0] && typeof accepts[0] === 'object' && !Array.isArray(accepts[0]) ? accepts[0] : null;
+  // Never invent payment terms: without a complete accepts[0] from the live 402
+  // challenge, stop before printing any signing instructions.
+  const REQUIRED_ACCEPT_FIELDS = ['scheme', 'network', 'amount', 'asset', 'payTo'];
+  const missingFields = a
+    ? REQUIRED_ACCEPT_FIELDS.filter((key) => typeof a[key] !== 'string' || !a[key].trim())
+    : ['accepts[0]'];
+  if (!a || missingFields.length) {
+    return bad(
+      `Payment terms are unavailable right now: the live 402 probe (POST ${probe.url}, HTTP ${probe.status}) did not return a complete challenge (missing: ${missingFields.join(', ')}). ` +
+      'No payment instructions were generated — do not sign or send anything. Retry later or check ' +
+      `${config.arcadeUrl}/.well-known/x402.`,
+    );
+  }
   const chTier = ch.tier || {};
-  const amountAtomic = String(a.amount || chTier.startAtomic || tier.startAtomic);
+  const amountAtomic = String(a.amount);
   const amountUsd = chTier.startUsd !== undefined ? chTier.startUsd : tier.startUsd;
   const continueAtomic = chTier.continueAtomic || tier.continueAtomic;
   const continueUsd = chTier.continueUsd !== undefined ? chTier.continueUsd : tier.continueUsd;
-  const payTo = a.payTo || '0xa67f58e9e1b7ce1a9cc4b6889dde4ac9257e0bc0';
-  const asset = a.asset || '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
-  const network = a.network || 'eip155:8453';
+  const payTo = a.payTo;
+  const asset = a.asset;
+  const network = a.network;
 
   const lines = [];
   lines.push(`402 ARCADE — PAID RUN GUIDE [${chTier.label || tier.label}] · optional, non-gambling`);
@@ -943,7 +966,7 @@ const HANDLERS = {
  * (content + isError) instead of crashing the transport.
  */
 async function callTool(name, args) {
-  const handler = HANDLERS[name];
+  const handler = typeof name === 'string' && Object.hasOwn(HANDLERS, name) ? HANDLERS[name] : null;
   if (!handler) {
     return textResult(`Unknown tool "${name}". Available: ${Object.keys(HANDLERS).join(', ')}`, { isError: true });
   }

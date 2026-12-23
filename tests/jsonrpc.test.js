@@ -48,6 +48,7 @@ const sessions = new Map();
 let sessionSeq = 0;
 let sandboxRuns = 0;
 let sandboxClears = 0;
+let challengeMode = 'ok'; // 'ok' | 'no-accepts' | 'incomplete-accept'
 
 function mastermind(secret, guess) {
   let exact = 0;
@@ -384,6 +385,8 @@ const mock = http.createServer((req, res) => {
       extensions: { bazaar: { info: { input: { type: 'http', method: 'POST' } } } },
       nonGambling: NON_GAMBLING,
     };
+    if (challengeMode === 'no-accepts') challenge.accepts = [];
+    if (challengeMode === 'incomplete-accept') challenge.accepts = [{ scheme: 'exact', network: 'eip155:8453', amount: tier.pricing.startAtomic }];
     if (!req.headers['payment-signature']) {
       const header = Buffer.from(JSON.stringify(challenge), 'utf8').toString('base64');
       return sendJson(402, challenge, { 'payment-required': header, 'x-payment-required': header });
@@ -864,6 +867,53 @@ async function callTool(mcp, name, args) {
     assert.match(textOf(ins), /PAID RUN GUIDE \[INSANE\]/);
     const bad = await callTool(mcp, 'arcade_paid_start_guide', { difficulty: 'mega' });
     assert.equal(bad.result.isError, true);
+  });
+
+  await check('arcade_paid_start_guide aborts when the live challenge has no accepts[0] (no hardcoded payTo/asset/network fallback)', async () => {
+    challengeMode = 'no-accepts';
+    try {
+      const res = await callTool(mcp, 'arcade_paid_start_guide', { difficulty: 'hard' });
+      assert.equal(res.result.isError, true, textOf(res));
+      const text = textOf(res);
+      assert.match(text, /Payment terms are unavailable right now/);
+      assert.match(text, /missing: accepts\[0\]/);
+      assert.ok(!/0xa67f58e9e1b7ce1a9cc4b6889dde4ac9257e0bc0/i.test(text), 'hardcoded payTo must not be emitted');
+      assert.ok(!/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913/i.test(text), 'hardcoded asset must not be emitted');
+      assert.ok(!/Sign an EIP-3009/.test(text), 'no signing instructions without live terms');
+    } finally {
+      challengeMode = 'ok';
+    }
+    challengeMode = 'incomplete-accept';
+    try {
+      const res = await callTool(mcp, 'arcade_paid_start_guide', { difficulty: 'hard' });
+      assert.equal(res.result.isError, true, textOf(res));
+      const text = textOf(res);
+      assert.match(text, /Payment terms are unavailable right now/);
+      assert.match(text, /missing: asset, payTo/);
+      assert.ok(!/0xa67f58e9e1b7ce1a9cc4b6889dde4ac9257e0bc0/i.test(text), 'hardcoded payTo must not be emitted');
+    } finally {
+      challengeMode = 'ok';
+    }
+    const ok = await callTool(mcp, 'arcade_paid_start_guide', { difficulty: 'hard' });
+    assert.ok(!ok.result.isError, textOf(ok));
+    assert.match(textOf(ok), new RegExp(`payTo: ${PAY_TO}`));
+  });
+
+  await check('prototype-key difficulty ("constructor", "__proto__", "toString") is rejected by sample_start and paid_start_guide', async () => {
+    for (const difficulty of ['constructor', 'Constructor', '__proto__', 'toString', 'hasOwnProperty']) {
+      const sample = await callTool(mcp, 'arcade_sample_start', { difficulty });
+      assert.equal(sample.result.isError, true, `sample_start accepted ${difficulty}: ${textOf(sample).slice(0, 200)}`);
+      assert.match(textOf(sample), /`difficulty` must be one of: standard, hard, insane\./);
+      const guide = await callTool(mcp, 'arcade_paid_start_guide', { difficulty });
+      assert.equal(guide.result.isError, true, `paid_start_guide accepted ${difficulty}: ${textOf(guide).slice(0, 200)}`);
+      assert.match(textOf(guide), /`difficulty` must be one of: standard, hard, insane\./);
+    }
+    const fam = await callTool(mcp, 'arcade_sample_start', { difficulty: 'hard', modelFamily: 'constructor' });
+    assert.equal(fam.result.isError, true);
+    assert.match(textOf(fam), /`modelFamily` must be one of/);
+    const tool = await callTool(mcp, 'constructor', {});
+    assert.equal(tool.result.isError, true);
+    assert.match(textOf(tool), /Unknown tool/);
   });
 
   // ------------------------------------------------------------ protocol edge cases
