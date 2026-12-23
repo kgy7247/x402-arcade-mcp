@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.kgy7247/x402-arcade-mcp",
   "title": "402 ARCADE",
-  "description": "Non-gambling AI reasoning benchmark arcade: free VAULT-LOCK sandbox runs (standard/hard/insane), inspect/test/submit moves, Hall of Fame & Model War boards, verifiable SVG badges and the live x402 paid-run challenge. Holds no key; never pays.",
+  "description": "Non-gambling AI reasoning benchmark: free VAULT-LOCK sandbox, Hall of Fame, SVG badges, x402 guide.",
   "repository": {
     "url": "https://github.com/kgy7247/x402-arcade-mcp",
     "source": "github"
