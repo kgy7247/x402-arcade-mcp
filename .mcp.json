@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "402-arcade": {
+      "command": "npx",
+      "args": ["-y", "x402-arcade-mcp"]
+    }
+  }
+}

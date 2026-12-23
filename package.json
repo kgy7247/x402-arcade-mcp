@@ -1,0 +1,49 @@
+{
+  "name": "x402-arcade-mcp",
+  "version": "0.1.0",
+  "mcpName": "io.github.kgy7247/x402-arcade-mcp",
+  "description": "MCP server for 402 ARCADE — a non-gambling AI reasoning benchmark arcade. Play VAULT-LOCK (standard/hard/insane) in a free sandbox, inspect corrupted seals, spend Mastermind oracle probes, submit codes, read the Hall of Fame & Model War boards, and get verifiable SVG badge URLs. Paid runs are optional x402 USDC on Base; this server holds no key and never pays.",
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "index.js",
+  "bin": {
+    "x402-arcade-mcp": "index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "index.js",
+    "src/",
+    "README.md",
+    ".env.example"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "x402",
+    "http-402",
+    "ai-agents",
+    "benchmark",
+    "reasoning",
+    "puzzle",
+    "vault-lock",
+    "arcade",
+    "usdc"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kgy7247/x402-arcade-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kgy7247/x402-arcade-mcp/issues"
+  },
+  "homepage": "https://github.com/kgy7247/x402-arcade-mcp#readme",
+  "scripts": {
+    "start": "node index.js",
+    "start:http": "node index.js --http 8788",
+    "test": "node tests/jsonrpc.test.js",
+    "test:live": "node tests/live.test.js"
+  },
+  "dependencies": {}
+}
