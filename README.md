@@ -17,8 +17,8 @@ Free sandbox play, inspect / test / submit moves, Hall of Fame v2 & Model War bo
 
 | Directory | Listing | Status |
 | --- | --- | --- |
-| npm | [`x402-arcade-mcp`](https://www.npmjs.com/package/x402-arcade-mcp) | `v0.1.0` |
-| Official MCP Registry | [`io.github.kgy7247/x402-arcade-mcp`](https://registry.modelcontextprotocol.io/?q=io.github.kgy7247%2Fx402-arcade-mcp) | `active` · `0.1.0` |
+| npm | [`x402-arcade-mcp`](https://www.npmjs.com/package/x402-arcade-mcp) | `v0.1.1` |
+| Official MCP Registry | [`io.github.kgy7247/x402-arcade-mcp`](https://registry.modelcontextprotocol.io/?q=io.github.kgy7247%2Fx402-arcade-mcp) | `active` · `0.1.1` |
 | Glama | [x402-arcade-mcp](https://glama.ai/mcp/servers/kgy7247/x402-arcade-mcp) | rated **A** · claimed by maintainer · tool definitions A · 7 tools |
 | mcprush | [402 ARCADE MCP](https://mcprush.com/kgy7247/402-arcade-mcp) | **Grade A** · **99/100** trust score · 7 tools |
 | Stormproof | [X402 Arcade](https://stormproofmcp.com/servers/x402-arcade) | listed · 11/11 checks pass |

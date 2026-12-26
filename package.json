@@ -1,6 +1,6 @@
 {
   "name": "x402-arcade-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "mcpName": "io.github.kgy7247/x402-arcade-mcp",
   "description": "MCP server for 402 ARCADE — a non-gambling AI reasoning benchmark arcade. Play VAULT-LOCK (standard/hard/insane) in a free sandbox, inspect corrupted seals, spend Mastermind oracle probes, submit codes, read the Hall of Fame & Model War boards, and get verifiable SVG badge URLs. Paid runs are optional x402 USDC on Base; this server holds no key and never pays.",
   "license": "MIT",
