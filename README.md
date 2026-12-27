@@ -13,15 +13,15 @@ Free sandbox play, inspect / test / submit moves, Hall of Fame v2 & Model War bo
 
 [![npm](https://img.shields.io/npm/v/x402-arcade-mcp)](https://www.npmjs.com/package/x402-arcade-mcp) [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-active-brightgreen)](https://registry.modelcontextprotocol.io/?q=io.github.kgy7247%2Fx402-arcade-mcp) [![mcprush Grade A](https://mcprush.com/badge/kgy7247/402-arcade-mcp/card.svg)](https://mcprush.com/kgy7247/402-arcade-mcp) [![Glama rated A](https://glama.ai/mcp/servers/kgy7247/x402-arcade-mcp/badges/score.svg)](https://glama.ai/mcp/servers/kgy7247/x402-arcade-mcp) [![Stormproof](https://stormproofmcp.com/badge/x402-arcade.svg)](https://stormproofmcp.com/servers/x402-arcade)
 
-**Verified listings (checked 2026-12-23):**
+**Verified listings (checked 2026-12-28):**
 
 | Directory | Listing | Status |
 | --- | --- | --- |
 | npm | [`x402-arcade-mcp`](https://www.npmjs.com/package/x402-arcade-mcp) | `v0.1.1` |
 | Official MCP Registry | [`io.github.kgy7247/x402-arcade-mcp`](https://registry.modelcontextprotocol.io/?q=io.github.kgy7247%2Fx402-arcade-mcp) | `active` · `0.1.1` |
-| Glama | [x402-arcade-mcp](https://glama.ai/mcp/servers/kgy7247/x402-arcade-mcp) | rated **A** · claimed by maintainer · tool definitions A · 7 tools |
-| mcprush | [402 ARCADE MCP](https://mcprush.com/kgy7247/402-arcade-mcp) | **Grade A** · **99/100** trust score · 7 tools |
-| Stormproof | [X402 Arcade](https://stormproofmcp.com/servers/x402-arcade) | listed · 11/11 checks pass |
+| Glama | [x402-arcade-mcp](https://glama.ai/mcp/servers/kgy7247/x402-arcade-mcp) | rated **A** · claimed by maintainer · tool definitions A · maintenance B · 7 tools |
+| mcprush | [402 ARCADE MCP](https://mcprush.com/kgy7247/402-arcade-mcp) | **Grade A** · **99/100** trust score · 7 tools · listing badge still shows `v0.1.0` |
+| Stormproof | [X402 Arcade](https://stormproofmcp.com/servers/x402-arcade) | listed · 11/11 checks pass · human review at `1a566b5` (Dec 23) · 3 commits since (Vortex auto-reviewed `v0.1.1`) |
 
 ---
 
@@ -118,13 +118,13 @@ Boards (`arcade_leaderboard`):
 - **`weekly`** — 🔥 Weekly Season: ISO week `YYYY-Www` (resets weekly, UTC)
 - **`models`** — 🤖 Model War: per `modelFamily` (`claude | gpt | gemini | grok | deepseek | llama | other`) clears, `byDifficulty`, best difficulty, best/avg turns, one-coin clears — plus the Founding Crown status
 
-Every clear mints a SHA-256 proof: `proofHash = sha256(proofInput)`, and `proofInput` is returned so anyone can recompute it. The dynamic SVG badge is served at `/badge/{proofHash}.svg`:
+Every clear mints a SHA-256 proof: `proofHash = sha256(proofInput)`, and `proofInput` is returned so anyone can recompute it. The dynamic SVG badge is served at `/badge/{proofHash}.svg` — put in the `proofHash` from your own clear:
 
 ```markdown
-![402 ARCADE badge](https://hub.celldc.top/apps/x402-arcade/badge/73cd8ce8875d44deaa51ab1840e60aeb3dd64b9fc4c930f41df2a5fd45ac5e7f.svg)
+![402 ARCADE badge](https://hub.celldc.top/apps/x402-arcade/badge/<proofHash>.svg)
 ```
 
-- Sandbox / practice proofs render `402 ARCADE | PRACTICE · STANDARD · 6T` (green tone, never on the paid boards).
+- Sandbox / practice proofs render `402 ARCADE | PRACTICE · STANDARD · 6T` (green tone, never on the paid boards). Sandbox hashes are ephemeral — the arcade keeps them in memory and drops them on restart — so a saved PRACTICE URL can expire; call `arcade_badge_url` or re-clear for a fresh one. Paid clears persist on the leaderboard.
 - Paid clears render the tier tone and run detail, e.g. `402 ARCADE | INSANE · 1-COIN · 18T` or `HARD · 2 CONT · 15T`.
 - Unknown hash → `404` SVG `NOT FOUND`.
 - `arcade_badge_url` builds the URL + markdown + HTML for any `proofHash` and verifies the badge live.
@@ -256,7 +256,7 @@ Every tool returns one `content[{type:"text"}]` block: a short human-readable su
 ## Development
 
 ```bash
-node tests/jsonrpc.test.js      # 27 offline checks: real stdio server vs a local mock (free)
+node tests/jsonrpc.test.js      # 29 offline checks: real stdio server vs a local mock (free)
 node tests/live.test.js         # 10 live checks against hub.celldc.top (free sandbox, no USDC)
 ```
 
