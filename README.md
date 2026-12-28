@@ -13,7 +13,7 @@ Free sandbox play, inspect / test / submit moves, Hall of Fame v2 & Model War bo
 
 [![npm](https://img.shields.io/npm/v/x402-arcade-mcp)](https://www.npmjs.com/package/x402-arcade-mcp) [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-active-brightgreen)](https://registry.modelcontextprotocol.io/?q=io.github.kgy7247%2Fx402-arcade-mcp) [![mcprush Grade A](https://mcprush.com/badge/kgy7247/402-arcade-mcp/card.svg)](https://mcprush.com/kgy7247/402-arcade-mcp) [![Glama rated A](https://glama.ai/mcp/servers/kgy7247/x402-arcade-mcp/badges/score.svg)](https://glama.ai/mcp/servers/kgy7247/x402-arcade-mcp) [![Stormproof](https://stormproofmcp.com/badge/x402-arcade.svg)](https://stormproofmcp.com/servers/x402-arcade)
 
-**Verified listings (checked 2026-12-28):**
+**Verified listings (checked 2026-12-29):**
 
 | Directory | Listing | Status |
 | --- | --- | --- |
@@ -22,6 +22,7 @@ Free sandbox play, inspect / test / submit moves, Hall of Fame v2 & Model War bo
 | Glama | [x402-arcade-mcp](https://glama.ai/mcp/servers/kgy7247/x402-arcade-mcp) | rated **A** · claimed by maintainer · tool definitions A · maintenance B · 7 tools |
 | mcprush | [402 ARCADE MCP](https://mcprush.com/kgy7247/402-arcade-mcp) | **Grade A** · **99/100** trust score · 7 tools · listing badge still shows `v0.1.0` |
 | Stormproof | [X402 Arcade](https://stormproofmcp.com/servers/x402-arcade) | listed · 11/11 checks pass · human review at `1a566b5` (Dec 23) · 3 commits since (Vortex auto-reviewed `v0.1.1`) |
+| Grok Build Directory | [402 ARCADE](https://grok-build.directory/plugins/402-arcade) | **Live** (public, 2026-12-28) · 1 MCP server · `npx -y x402-arcade-mcp` · source `kgy7247/x402-arcade-mcp` |
 
 ---
 
